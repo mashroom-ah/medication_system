@@ -8,32 +8,22 @@
     <h1>Лекарства</h1>
     <p class="text-muted">Найдите препарат и откройте подробную карточку.</p>
 </div>
-<form method="get" action="{% url 'medicines:list' %}" class="search-panel row g-2 mb-4">
-    <div class="col-sm">
-        <label class="visually-hidden" for="medicine-search">Поиск по названию</label>
-        <input
-            class="form-control"
-            id="medicine-search"
-            type="search"
-            name="q"
-            placeholder="Например, витамин C"
-            value="{{ query }}"
-        >
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <span class="text-muted">Поиск, фильтрация и сортировка каталога</span>
+    <a class="btn btn-primary" href="{% url 'medicines:create' %}">Добавить лекарство</a>
+</div>
+<form method="get" action="{% url 'medicines:list' %}" class="search-panel row g-3 mb-4">
+    <div class="col-lg-5">{{ form.q.label_tag }}{{ form.q }}{% for error in form.q.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-4 col-lg-3">{{ form.min_dosage.label_tag }}{{ form.min_dosage }}{% for error in form.min_dosage.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-5 col-lg-3">{{ form.sort.label_tag }}{{ form.sort }}{% for error in form.sort.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+    <div class="col-md-3 col-lg-1 align-self-end"><button class="btn btn-primary w-100" type="submit">Найти</button></div>
+    {% if filter_error %}<div class="col-12"><p class="alert alert-danger mb-0">Проверьте параметры фильтрации.</p></div>{% endif %}
+    {% for error in form.non_field_errors %}<div class="col-12"><p class="alert alert-danger mb-0">{{ error }}</p></div>{% endfor %}
+    <div class="col-12">
+        <a href="{% url 'medicines:list' %}" class="btn btn-outline-secondary btn-sm">
+            Сбросить фильтры
+        </a>
     </div>
-    <div class="col-sm-auto">
-        <label class="visually-hidden" for="minimum-dosage">Минимальная дозировка</label>
-        <input class="form-control" id="minimum-dosage" type="number" min="0" step="any"
-               name="min_dosage" placeholder="Мин. дозировка" value="{{ min_dosage }}">
-    </div>
-    <div class="col-sm-auto">
-        <button class="btn btn-primary w-100" type="submit">Найти лекарство</button>
-    </div>
-    <div class="col-sm-auto"><label class="visually-hidden" for="medicine-sort">Сортировка</label><select class="form-select" id="medicine-sort" name="sort"><option value="dosage" {% if sort == "dosage" %}selected{% endif %}>Сначала меньшая дозировка</option><option value="-dosage" {% if sort == "-dosage" %}selected{% endif %}>Сначала большая дозировка</option><option value="name" {% if sort == "name" %}selected{% endif %}>По названию</option><option value="-name" {% if sort == "-name" %}selected{% endif %}>По названию наоборот</option></select></div>
-    {% if query %}
-    <div class="col-sm-auto">
-        <a class="btn btn-outline-secondary w-100" href="{% url 'medicines:list' %}">Сбросить</a>
-    </div>
-    {% endif %}
 </form>
 <p class="results-count">Найдено лекарств: <strong>{{ page_obj.paginator.count }}</strong></p>
 <div class="medicine-list">

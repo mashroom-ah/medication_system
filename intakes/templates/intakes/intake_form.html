@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if intake %}Редактирование приёма{% else %}Новая запись о приёме{% endif %} — Мой приём{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">История приёмов</p><h1>{% if intake %}Редактирование записи{% else %}Регистрация приёма лекарства{% endif %}</h1></div>
+<section class="detail-panel form-panel">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/django_form_fields.html" %}
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">{% if intake %}Сохранить изменения{% else %}Сохранить приём{% endif %}</button>
+            <a class="btn btn-outline-secondary" href="{% if intake %}{% url 'intakes:detail' intake.id %}{% else %}{% url 'intakes:list' %}{% endif %}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -25,5 +25,8 @@
         <p>Расписания с таким идентификатором нет в базе данных SQLite.</p>
     </section>
 {% endif %}
-<a class="btn btn-outline-secondary mt-4" href="{% url 'schedules:list' %}">← К расписанию</a>
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-outline-secondary" href="{% url 'schedules:list' %}">← К расписанию</a>
+    {% if schedule %}<a class="btn btn-primary" href="{% url 'schedules:update' schedule.id %}">Редактировать расписание</a>{% endif %}
+</div>
 {% endblock %}

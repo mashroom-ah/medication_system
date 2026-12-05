@@ -21,8 +21,19 @@
     <section class="empty-state">
         <p class="eyebrow">Ошибка 404</p>
         <h1>Запись не найдена</h1>
-        <p>Записи с таким идентификатором нет в JSON-хранилище.</p>
+        <p>Записи с таким идентификатором нет в базе данных.</p>
     </section>
 {% endif %}
-<a class="btn btn-outline-secondary mt-4" href="{% url 'intakes:list' %}">← К истории приёмов</a>
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-outline-secondary" href="{% url 'intakes:list' %}">← К истории приёмов</a>
+    {% if intake %}
+        <a class="btn btn-primary" href="{% url 'intakes:update' intake.id %}">Редактировать</a>
+        {% if intake.status != "skipped" %}
+        <form method="post" action="{% url 'intakes:skip' intake.id %}">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger" type="submit">Отметить как пропущенный</button>
+        </form>
+        {% endif %}
+    {% endif %}
+</div>
 {% endblock %}

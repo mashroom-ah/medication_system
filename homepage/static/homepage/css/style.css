@@ -100,3 +100,12 @@ main.container { flex: 1 0 auto; }
     .detail-list > div { grid-template-columns: 1fr; gap: .25rem; }
     .hero-panel { border-radius: .9rem; }
 }
+
+/* Формы Django и изображения лекарственных препаратов (ПР № 11). */
+.form-panel { max-width: 760px; }
+.form-panel label { display: block; margin-bottom: .4rem; font-weight: 650; }
+.form-panel .form-text { color: var(--muted); }
+.form-panel ul.errorlist { margin: .35rem 0 0; padding-left: 1.2rem; color: #b02a37; font-size: .9rem; }
+.search-panel label { display: block; margin-bottom: .35rem; font-weight: 600; }
+.medicine-thumbnail { width: 88px; height: 88px; object-fit: cover; border-radius: .75rem; border: 1px solid var(--line); }
+.medicine-detail-image { display: block; max-width: min(100%, 420px); max-height: 360px; object-fit: contain; border-radius: .9rem; }

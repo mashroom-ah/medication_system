@@ -27,6 +27,13 @@ class Medicine(models.Model):
         verbose_name="Дозировка",
         help_text="Количество действующего вещества.",
     )
+    image = models.ImageField(
+        upload_to="medicines/",
+        blank=True,
+        null=True,
+        verbose_name="Изображение",
+        help_text="Необязательное изображение лекарственного препарата.",
+    )
     unit = models.CharField(
         max_length=40,
         verbose_name="Единица измерения",

@@ -9,6 +9,7 @@
         <h1>{{ medicine.name|default:"Без названия" }}</h1>
     </div>
     <section class="detail-panel">
+        {% if medicine.image %}<img class="medicine-detail-image img-fluid mb-4" src="{{ medicine.image.url }}" alt="{{ medicine.name }}">{% endif %}
         <dl class="detail-list">
             <div><dt>Идентификатор</dt><dd>{{ medicine.id }}</dd></div>
             <div><dt>Название</dt><dd>{{ medicine.name|default:"Без названия" }}</dd></div>
@@ -22,5 +23,8 @@
         <p>Препарата с таким идентификатором нет в базе данных SQLite.</p>
     </section>
 {% endif %}
-<a class="btn btn-outline-secondary mt-4" href="{% url 'medicines:list' %}">← К списку лекарств</a>
+<div class="d-flex flex-wrap gap-2 mt-4">
+    <a class="btn btn-outline-secondary" href="{% url 'medicines:list' %}">← К списку лекарств</a>
+    {% if medicine %}<a class="btn btn-primary" href="{% url 'medicines:update' medicine.slug %}">Редактировать</a>{% endif %}
+</div>
 {% endblock %}

@@ -10,9 +10,10 @@
     <p class="text-muted">Статус рассчитывается по времени и истории приёмов за сегодня.</p>
 </div>
 
-<p class="results-count">
-    Всего расписаний: <strong>{{ schedule_rows|length }}</strong>
-</p>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <p class="results-count mb-0">Всего расписаний: <strong>{{ schedule_rows|length }}</strong></p>
+    <a class="btn btn-primary" href="{% url 'schedules:create' %}">Добавить расписание</a>
+</div>
 
 <div class="schedule-list">
     {% for row in schedule_rows %}

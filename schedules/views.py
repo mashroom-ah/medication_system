@@ -1,10 +1,11 @@
-"""Просмотр расписаний и связанных объектов с использованием Django ORM."""
+"""Просмотр и редактирование расписаний приёма лекарств."""
 from datetime import date, datetime
 
 from django.db.models import Count, Exists, F, OuterRef
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from intakes.models import Intake
+from .forms import ScheduleForm
 from .models import Schedule
 
 
@@ -43,8 +44,31 @@ def schedule_detail(request, schedule_id):
     )
     taken = schedule.intakes.taken().for_date(today).exists()
     status_text = _status(schedule, taken, now)
-    return render(
-        request,
-        "schedules/schedule_detail.html",
-        {"schedule": schedule, "status_text": status_text},
-    )
+    return render(request, "schedules/schedule_detail.html", {
+        "schedule": schedule, "status_text": status_text,
+    })
+
+
+def schedule_create(request):
+    if request.method == "POST":
+        form = ScheduleForm(request.POST)
+        if form.is_valid():
+            schedule = form.save()
+            return redirect("schedules:detail", schedule_id=schedule.pk)
+    else:
+        form = ScheduleForm()
+    return render(request, "schedules/schedule_form.html", {"form": form})
+
+
+def schedule_update(request, schedule_id):
+    schedule = get_object_or_404(Schedule, pk=schedule_id)
+    if request.method == "POST":
+        form = ScheduleForm(request.POST, instance=schedule)
+        if form.is_valid():
+            form.save()
+            return redirect("schedules:detail", schedule_id=schedule.pk)
+    else:
+        form = ScheduleForm(instance=schedule)
+    return render(request, "schedules/schedule_form.html", {
+        "form": form, "schedule": schedule,
+    })
