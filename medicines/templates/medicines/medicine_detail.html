@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{% if medicine %}{{ medicine.name|default:"Лекарство" }} — Мой приём{% else %}Лекарство не найдено — Мой приём{% endif %}{% endblock %}
-
 {% block content %}
 {% if medicine %}
     <div class="page-heading">
         <p class="eyebrow">Карточка препарата</p>
-        <h1>{{ medicine.name|default:"Без названия" }}</h1>
+        <h1>{{ title }}</h1>
     </div>
     <section class="detail-panel">
         {% if medicine.image %}<img class="medicine-detail-image img-fluid mb-4" src="{{ medicine.image.url }}" alt="{{ medicine.name }}">{% endif %}

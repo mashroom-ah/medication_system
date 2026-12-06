@@ -1,7 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{% if intake %}Редактирование приёма{% else %}Новая запись о приёме{% endif %} — Мой приём{% endblock %}
 {% block content %}
-<div class="page-heading"><p class="eyebrow">История приёмов</p><h1>{% if intake %}Редактирование записи{% else %}Регистрация приёма лекарства{% endif %}</h1></div>
+<div class="page-heading"><p class="eyebrow">История приёмов</p><h1>{{ title }}</h1></div>
 <section class="detail-panel form-panel">
     <form method="post" novalidate>
         {% csrf_token %}

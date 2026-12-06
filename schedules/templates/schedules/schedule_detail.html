@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{% if schedule %}Расписание №{{ schedule.id }} — Мой приём{% else %}Расписание не найдено — Мой приём{% endif %}{% endblock %}
-
 {% block content %}
 {% if schedule %}
     <div class="page-heading">
         <p class="eyebrow">Подробная информация</p>
-        <h1>{{ schedule.medicine.name|default:"Расписание приёма" }}</h1>
+        <h1>{{ title }}</h1>
     </div>
     <section class="detail-panel">
         <dl class="detail-list">

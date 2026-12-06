@@ -5,8 +5,8 @@ from . import views
 app_name = "medicines"
 
 urlpatterns = [
-    path("", views.medicines, name="list"),
-    path("create/", views.medicine_create, name="create"),
-    path("<str:slug>/edit/", views.medicine_update, name="update"),
-    path("<str:slug>/", views.medicine_detail, name="detail"),
+    path("", views.MedicineListView.as_view(), name="list"),
+    path("create/", views.MedicineCreateView.as_view(), name="create"),
+    path("<str:slug>/edit/", views.MedicineUpdateView.as_view(), name="update"),
+    path("<str:slug>/", views.MedicineDetailView.as_view(), name="detail"),
 ]

@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}История приёмов — Мой приём{% endblock %}
-
 {% block content %}
 <div class="page-heading">
     <p class="eyebrow">Фактические приёмы</p>
-    <h1>История приёмов</h1>
-    <p class="text-muted">Записи сортируются от новых к более ранним.</p>
+    <h1>{{ title }}</h1>
+    <p class="text-muted">{{ page_description }}</p>
 </div>
 <div class="d-flex justify-content-end mb-3"><a class="btn btn-primary" href="{% url 'intakes:create' %}">Добавить запись о приёме</a></div>
 <form method="get" action="{% url 'intakes:list' %}" class="search-panel row g-3 mb-4">
@@ -18,11 +16,7 @@
     <div class="col-md-3">{{ form.sort.label_tag }}{{ form.sort }}{% for error in form.sort.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
     <div class="col-md-1 align-self-end"><button class="btn btn-primary w-100" type="submit">Найти</button></div>
     {% if filter_error %}<div class="col-12"><p class="alert alert-danger mb-0">Некорректная дата или другие параметры фильтрации. Список показан без применения некорректных условий.</p></div>{% endif %}
-    <div class="col-12">
-        <a href="{% url 'intakes:list' %}" class="btn btn-outline-secondary btn-sm">
-            Сбросить фильтры
-        </a>
-    </div>
+    <div class="col-12"><a href="{% url 'intakes:list' %}" class="btn btn-outline-secondary btn-sm">Сбросить фильтры</a></div>
 </form>
 {% if date_error %}<p class="alert alert-warning">Некорректная дата. Показана история без фильтра по дате.</p>{% endif %}
 <p class="results-count">Всего записей: <strong>{{ page_obj.paginator.count }}</strong></p>

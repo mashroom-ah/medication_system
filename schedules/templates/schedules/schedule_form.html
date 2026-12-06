@@ -1,7 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{% if schedule %}Редактирование расписания{% else %}Новое расписание{% endif %} — Мой приём{% endblock %}
 {% block content %}
-<div class="page-heading"><p class="eyebrow">План приёма</p><h1>{% if schedule %}Редактирование расписания{% else %}Создание расписания{% endif %}</h1></div>
+<div class="page-heading"><p class="eyebrow">План приёма</p><h1>{{ title }}</h1></div>
 <section class="detail-panel form-panel">
     <form method="post" novalidate>
         {% csrf_token %}

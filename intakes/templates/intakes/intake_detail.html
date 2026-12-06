@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}{% if intake %}Запись №{{ intake.id }} — Мой приём{% else %}Запись не найдена — Мой приём{% endif %}{% endblock %}
-
 {% block content %}
 {% if intake %}
     <div class="page-heading">
         <p class="eyebrow">История приёма</p>
-        <h1>Запись о приёме №{{ intake.id }}</h1>
+        <h1>{{ title }}</h1>
     </div>
     <section class="detail-panel">
         <dl class="detail-list">

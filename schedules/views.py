@@ -1,10 +1,13 @@
-"""Просмотр и редактирование расписаний приёма лекарств."""
-from datetime import date, datetime
+"""Классовые представления расписаний приёма лекарств."""
+from datetime import datetime
 
 from django.db.models import Count, Exists, F, OuterRef
-from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from intakes.models import Intake
+from medication_site.utils import DataMixin
 from .forms import ScheduleForm
 from .models import Schedule
 
@@ -20,55 +23,73 @@ def _status(schedule, taken, now):
     return f"Время приема еще не наступило. Осталось примерно {remaining} мин."
 
 
-def schedules(request):
-    today, now = date.today(), datetime.now()
-    taken_today = Intake.objects.taken().filter(
-        schedule_id=OuterRef("pk"), intake_date=today
-    )
-    queryset = Schedule.objects.select_related("user", "medicine").annotate(
-        taken_today=Exists(taken_today),
-        intake_count=Count("intakes", distinct=True),
-        computed_minutes=F("hour") * 60 + F("minute"),
-    ).order_by("computed_minutes", "id")
-    rows = [
-        {"schedule": item, "status": _status(item, item.taken_today, now)}
-        for item in queryset
-    ]
-    return render(request, "schedules/schedule_list.html", {"schedule_rows": rows})
+class ScheduleListView(DataMixin, ListView):
+    allow_empty = True  # Пустая выборка отображается штатным сообщением шаблона.
+    model = Schedule
+    template_name = "schedules/schedule_list.html"
+    context_object_name = "schedules"
+    title_page = "Расписание приёма"
+    extra_context = {"page_description": "Время приёма и актуальный статус каждого расписания."}
+
+    def get_queryset(self):
+        today = timezone.localdate()
+        taken_today = Intake.objects.taken().filter(
+            schedule_id=OuterRef("pk"), intake_date=today
+        )
+        return Schedule.objects.select_related("user", "medicine").annotate(
+            taken_today=Exists(taken_today),
+            intake_count=Count("intakes", distinct=True),
+            computed_minutes=F("hour") * 60 + F("minute"),
+        ).order_by("computed_minutes", "id")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        now = datetime.now()
+        page_schedules = context.get("page_obj", context["object_list"])
+        context["schedule_rows"] = [
+            {"schedule": item, "status": _status(item, item.taken_today, now)}
+            for item in page_schedules
+        ]
+        context["schedule_count"] = context["paginator"].count
+        return self.get_mixin_context(context)
 
 
-def schedule_detail(request, schedule_id):
-    today, now = date.today(), datetime.now()
-    schedule = get_object_or_404(
-        Schedule.objects.select_related("user", "medicine"), pk=schedule_id
-    )
-    taken = schedule.intakes.taken().for_date(today).exists()
-    status_text = _status(schedule, taken, now)
-    return render(request, "schedules/schedule_detail.html", {
-        "schedule": schedule, "status_text": status_text,
-    })
+class ScheduleDetailView(DataMixin, DetailView):
+    model = Schedule
+    template_name = "schedules/schedule_detail.html"
+    context_object_name = "schedule"
+    pk_url_kwarg = "schedule_id"
+
+    def get_queryset(self):
+        return Schedule.objects.select_related("user", "medicine")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        today = timezone.localdate()
+        taken = self.object.intakes.taken().for_date(today).exists()
+        return self.get_mixin_context(
+            context,
+            status_text=_status(self.object, taken, datetime.now()),
+            title=f"Расписание: {self.object.medicine.name}",
+        )
 
 
-def schedule_create(request):
-    if request.method == "POST":
-        form = ScheduleForm(request.POST)
-        if form.is_valid():
-            schedule = form.save()
-            return redirect("schedules:detail", schedule_id=schedule.pk)
-    else:
-        form = ScheduleForm()
-    return render(request, "schedules/schedule_form.html", {"form": form})
+class ScheduleCreateView(DataMixin, CreateView):
+    model = Schedule
+    form_class = ScheduleForm
+    template_name = "schedules/schedule_form.html"
+    title_page = "Создание расписания"
+
+    def get_success_url(self):
+        return reverse_lazy("schedules:detail", kwargs={"schedule_id": self.object.pk})
 
 
-def schedule_update(request, schedule_id):
-    schedule = get_object_or_404(Schedule, pk=schedule_id)
-    if request.method == "POST":
-        form = ScheduleForm(request.POST, instance=schedule)
-        if form.is_valid():
-            form.save()
-            return redirect("schedules:detail", schedule_id=schedule.pk)
-    else:
-        form = ScheduleForm(instance=schedule)
-    return render(request, "schedules/schedule_form.html", {
-        "form": form, "schedule": schedule,
-    })
+class ScheduleUpdateView(DataMixin, UpdateView):
+    model = Schedule
+    form_class = ScheduleForm
+    template_name = "schedules/schedule_form.html"
+    pk_url_kwarg = "schedule_id"
+    title_page = "Редактирование расписания"
+
+    def get_success_url(self):
+        return reverse_lazy("schedules:detail", kwargs={"schedule_id": self.object.pk})

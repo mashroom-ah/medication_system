@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Лекарства — Мой приём{% endblock %}
-
 {% block content %}
 <div class="page-heading">
     <p class="eyebrow">Каталог препаратов</p>
-    <h1>Лекарства</h1>
-    <p class="text-muted">Найдите препарат и откройте подробную карточку.</p>
+    <h1>{{ title }}</h1>
+    <p class="text-muted">{{ page_description }}</p>
 </div>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <span class="text-muted">Поиск, фильтрация и сортировка каталога</span>
@@ -19,11 +17,7 @@
     <div class="col-md-3 col-lg-1 align-self-end"><button class="btn btn-primary w-100" type="submit">Найти</button></div>
     {% if filter_error %}<div class="col-12"><p class="alert alert-danger mb-0">Проверьте параметры фильтрации.</p></div>{% endif %}
     {% for error in form.non_field_errors %}<div class="col-12"><p class="alert alert-danger mb-0">{{ error }}</p></div>{% endfor %}
-    <div class="col-12">
-        <a href="{% url 'medicines:list' %}" class="btn btn-outline-secondary btn-sm">
-            Сбросить фильтры
-        </a>
-    </div>
+    <div class="col-12"><a href="{% url 'medicines:list' %}" class="btn btn-outline-secondary btn-sm">Сбросить фильтры</a></div>
 </form>
 <p class="results-count">Найдено лекарств: <strong>{{ page_obj.paginator.count }}</strong></p>
 <div class="medicine-list">

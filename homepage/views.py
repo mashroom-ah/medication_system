@@ -1,5 +1,6 @@
-"""Главная страница и статистика, рассчитанная средствами Django ORM."""
+"""Главная страница и статистика приложения."""
 from django.db.models import Avg, Count, Max, Min, Q
+from django.views.generic import TemplateView
 from django.shortcuts import render
 
 from intakes.models import Intake
@@ -8,8 +9,9 @@ from schedules.models import Schedule
 from .models import User
 
 
-def index(request):
-    return render(request, "homepage/index.html")
+class HomePageView(TemplateView):
+    template_name = "homepage/index.html"
+    extra_context = {"title": "Главная страница"}
 
 
 def statistics(request):
