@@ -51,7 +51,11 @@ class MedicineListView(DataMixin, ListView):
             "min_dosage": self.min_dosage if self.min_dosage is not None else "",
             "sort": self.sort,
             "filter_error": self.filter_form.is_bound and not self.filter_valid,
-            "medicine_count": self.paginator.count if hasattr(self, "paginator") else self.get_queryset().count(),
+            "medicine_count": (
+                self.paginator.count
+                if hasattr(self, "paginator")
+                else self.get_queryset().count()
+            ),
         })
         return self.get_mixin_context(context)
 

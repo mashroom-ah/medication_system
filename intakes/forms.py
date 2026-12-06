@@ -16,7 +16,12 @@ class IntakeFilterForm(forms.Form):
     )
     q = forms.CharField(
         required=False, max_length=100, label="Поиск",
-        widget=forms.SearchInput(attrs={"class": "form-control", "placeholder": "Лекарство или пользователь"}),
+        widget=forms.SearchInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Лекарство или пользователь",
+            }
+        ),
     )
     status = forms.ChoiceField(
         required=False, label="Статус",
