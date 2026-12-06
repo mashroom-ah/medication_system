@@ -5,6 +5,7 @@
     <form method="post" novalidate>
         {% csrf_token %}
         {% include "includes/django_form_fields.html" %}
+        <p class="form-text">Поле «Пользователь» обозначает пациента. Если вы вошли в аккаунт, он отдельно сохранится как создатель расписания и не заменит пациента.</p>
         <div class="d-flex flex-wrap gap-2">
             <button class="btn btn-primary" type="submit">{% if schedule %}Сохранить изменения{% else %}Создать расписание{% endif %}</button>
             <a class="btn btn-outline-secondary" href="{% if schedule %}{% url 'schedules:detail' schedule.id %}{% else %}{% url 'schedules:list' %}{% endif %}">Отмена</a>

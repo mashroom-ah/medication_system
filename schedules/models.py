@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Case, F, Q, Value, When
 
@@ -11,6 +12,17 @@ class Schedule(models.Model):
         related_name="schedules",
         verbose_name="Пользователь",
         help_text="Пользователь, для которого создано расписание.",
+    )
+    # Пациент (user) и владелец аккаунта (created_by) — разные роли.
+    # Поле nullable для совместимости с существующими и анонимными сценариями.
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_medication_schedules",
+        verbose_name="Создатель расписания",
+        help_text="Аккаунт человека, который ведёт учёт для пациента.",
     )
     medicine = models.ForeignKey(
         "medicines.Medicine",

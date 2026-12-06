@@ -59,6 +59,12 @@ class Intake(models.Model):
             ),
             models.Index(fields=["status", "intake_date"], name="intake_status_date_idx"),
         ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["schedule", "intake_date"],
+                name="unique_intake_per_schedule_date",
+            ),
+        ]
 
     @property
     def taken(self):

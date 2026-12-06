@@ -15,12 +15,12 @@ class IntakeInline(admin.TabularInline):
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin):
     list_display = (
-        "id", "user", "medicine", "hour", "minute",
+        "id", "user", "created_by", "medicine", "hour", "minute",
         "total_minutes", "is_night", "intakes_count",
     )
     list_display_links = ("id",)
-    list_select_related = ("user", "medicine")
-    search_fields = ("user__name", "medicine__name")
+    list_select_related = ("user", "created_by", "medicine")
+    search_fields = ("user__name", "created_by__username", "created_by__email", "medicine__name")
     list_filter = ("hour", "minute")
     ordering = ("hour", "minute", "id")
     list_per_page = 20

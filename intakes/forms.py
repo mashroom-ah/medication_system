@@ -1,6 +1,7 @@
 """Формы фильтрации и регистрации фактических приёмов."""
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from homepage.models import User
 from medicines.models import Medicine
@@ -63,6 +64,18 @@ class IntakeForm(forms.ModelForm):
         self.fields["schedule"].queryset = Schedule.objects.select_related(
             "user", "medicine"
         ).order_by("user__name", "medicine__name", "hour", "minute")
+
+    def clean_intake_date(self):
+        """Фактический приём нельзя зарегистрировать датой из будущего.
+
+        Прошлые даты разрешены: они нужны для восстановления истории приёмов.
+        """
+        intake_date = self.cleaned_data["intake_date"]
+        if intake_date > timezone.localdate():
+            raise ValidationError(
+                "Нельзя зарегистрировать фактический приём на будущую дату."
+            )
+        return intake_date
 
     def clean(self):
         cleaned_data = super().clean()

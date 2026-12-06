@@ -36,7 +36,7 @@ class ScheduleListView(DataMixin, ListView):
         taken_today = Intake.objects.taken().filter(
             schedule_id=OuterRef("pk"), intake_date=today
         )
-        return Schedule.objects.select_related("user", "medicine").annotate(
+        return Schedule.objects.select_related("user", "medicine", "created_by").annotate(
             taken_today=Exists(taken_today),
             intake_count=Count("intakes", distinct=True),
             computed_minutes=F("hour") * 60 + F("minute"),
@@ -61,7 +61,7 @@ class ScheduleDetailView(DataMixin, DetailView):
     pk_url_kwarg = "schedule_id"
 
     def get_queryset(self):
-        return Schedule.objects.select_related("user", "medicine")
+        return Schedule.objects.select_related("user", "medicine", "created_by")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -79,6 +79,13 @@ class ScheduleCreateView(DataMixin, CreateView):
     form_class = ScheduleForm
     template_name = "schedules/schedule_form.html"
     title_page = "Создание расписания"
+
+    def form_valid(self, form):
+        # Не подменяем пациента: он выбирается в форме отдельно.
+        # Django-аккаунт фиксируется только как создатель/куратор расписания.
+        if self.request.user.is_authenticated:
+            form.instance.created_by = self.request.user
+        return super().form_valid(form)
 
     def get_success_url(self):
         return reverse_lazy("schedules:detail", kwargs={"schedule_id": self.object.pk})

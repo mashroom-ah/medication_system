@@ -9,7 +9,8 @@
     <section class="detail-panel">
         <dl class="detail-list">
             <div><dt>ID расписания</dt><dd>{{ schedule.id }}</dd></div>
-            <div><dt>Пользователь</dt><dd>{{ schedule.user.name|default:"Не указан" }}</dd></div>
+            <div><dt>Пациент</dt><dd>{{ schedule.user.name|default:"Не указан" }}</dd></div>
+            {% if schedule.created_by %}<div><dt>Ведёт учёт (аккаунт)</dt><dd>{{ schedule.created_by.get_username }}</dd></div>{% endif %}
             <div><dt>Лекарство</dt><dd>{{ schedule.medicine.name|default:"Без названия" }}</dd></div>
             <div><dt>Дозировка</dt><dd>{{ schedule.medicine.dosage }} {{ schedule.medicine.unit }}</dd></div>
             <div><dt>Время</dt><dd>{{ schedule.hour|stringformat:"02d" }}:{{ schedule.minute|stringformat:"02d" }}</dd></div>
