@@ -7,3 +7,12 @@ def room_context(request):
         "app_title": "Мой приём",
         "medicines_count": Medicine.objects.count(),
     }
+
+
+def medication_permissions(request):
+    user = request.user
+    return {
+        "can_manage_all_schedules": (
+            user.is_authenticated and user.has_perm("schedules.view_all_schedules")
+        ),
+    }

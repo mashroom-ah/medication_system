@@ -8,6 +8,15 @@
     <p class="text-muted">{{ page_description }}</p>
 </div>
 
+<form method="get" action="{% url 'schedules:list' %}" class="search-panel row g-3 mb-4">
+    <div class="col-md-4">{{ form.q.label_tag }}{{ form.q }}</div>
+    <div class="col-md-3">{{ form.medicine.label_tag }}{{ form.medicine }}</div>
+    <div class="col-md-2">{{ form.period.label_tag }}{{ form.period }}</div>
+    <div class="col-md-2">{{ form.sort.label_tag }}{{ form.sort }}</div>
+    <div class="col-md-1 align-self-end"><button class="btn btn-primary w-100" type="submit">Найти</button></div>
+    {% if filter_error %}<div class="col-12"><p class="alert alert-danger mb-0">Параметры фильтрации некорректны.</p></div>{% endif %}
+    <div class="col-12"><a href="{% url 'schedules:list' %}" class="btn btn-outline-secondary btn-sm">Сбросить фильтры</a></div>
+</form>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <p class="results-count mb-0">Всего расписаний: <strong>{{ schedule_count }}</strong></p>
     <a class="btn btn-primary" href="{% url 'schedules:create' %}">Добавить расписание</a>

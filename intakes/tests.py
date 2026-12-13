@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.test import TestCase
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from homepage.models import User
@@ -11,11 +12,14 @@ from .models import Intake
 
 class IntakeORMTests(TestCase):
     def setUp(self):
+        account = get_user_model().objects.create_user(username="owner", email="owner@example.com", first_name="Owner", password="StrongPass123!")
+        self.client.force_login(account)
         user = User.objects.create(name="Мария", age=25)
         medicine = Medicine.objects.create(name="Витамин", dosage=20, unit="мг")
         schedule = Schedule.objects.create(
             user=user,
             medicine=medicine,
+            created_by=account,
             hour=9,
             minute=15,
         )
@@ -86,3 +90,18 @@ class IntakeORMTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["page_obj"].number, 2)
         self.assertEqual(len(response.context["intakes"]), 3)
+
+class IntakeOwnershipTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        self.owner = get_user_model().objects.create_user(username="owner", email="o@example.com", first_name="Owner", password="StrongPass123!")
+        self.other = get_user_model().objects.create_user(username="other", email="x@example.com", first_name="Other", password="StrongPass123!")
+        patient = User.objects.create(name="Пациент", age=30)
+        medicine = Medicine.objects.create(name="Скрытый препарат", dosage=1, unit="мг")
+        schedule = Schedule.objects.create(user=patient, medicine=medicine, hour=8, minute=0, created_by=self.owner)
+        self.intake = Intake.objects.create(schedule=schedule, intake_date=date(2026, 1, 1), status=Intake.Status.TAKEN)
+
+    def test_other_account_cannot_open_intake(self):
+        self.client.force_login(self.other)
+        response = self.client.get(reverse("intakes:detail", args=[self.intake.pk]))
+        self.assertEqual(response.status_code, 404)

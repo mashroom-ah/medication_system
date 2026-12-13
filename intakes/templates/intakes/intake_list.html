@@ -9,7 +9,6 @@
 <div class="d-flex justify-content-end mb-3"><a class="btn btn-primary" href="{% url 'intakes:create' %}">Добавить запись о приёме</a></div>
 <form method="get" action="{% url 'intakes:list' %}" class="search-panel row g-3 mb-4">
     <div class="col-md-4">{{ form.date.label_tag }}{{ form.date }}{% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
-    <div class="col-md-4">{{ form.user.label_tag }}{{ form.user }}{% for error in form.user.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
     <div class="col-md-4">{{ form.medicine.label_tag }}{{ form.medicine }}{% for error in form.medicine.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
     <div class="col-md-5">{{ form.q.label_tag }}{{ form.q }}{% for error in form.q.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
     <div class="col-md-3">{{ form.status.label_tag }}{{ form.status }}{% for error in form.status.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>

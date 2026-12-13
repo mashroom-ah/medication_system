@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-heading"><h1>Регистрация</h1><p class="text-muted">Создайте аккаунт для личного учёта приёма лекарств.</p></div>
+<section class="detail-panel form-panel"><form method="post" novalidate>{% csrf_token %}
+ {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
+ {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}<button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+</form></section>{% endblock %}

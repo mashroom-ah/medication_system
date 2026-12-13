@@ -62,6 +62,10 @@ class Schedule(models.Model):
         ordering = ["hour", "minute", "id"]
         verbose_name = "Расписание"
         verbose_name_plural = "Расписания"
+        permissions = [
+            ("view_all_schedules", "Может просматривать расписания всех аккаунтов"),
+            ("change_all_schedules", "Может изменять расписания всех аккаунтов"),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=Q(hour__gte=0) & Q(hour__lte=23),
